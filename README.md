@@ -91,7 +91,7 @@ graph TD
 3. **Log in** with `demoshop@gmail.com` / `demoshoppassword`.
 4. **Explore Modules**:
    - 📊 **Analytics Dashboard**: View live KPI counters (Total, Completed, Failed, OCR Accuracy %).
-   - 🌱 **Sales Entry**: Search PPB `T03040193476`, upload receipt image, watch AI auto-fill fields & auto-calculate Quantity ($Pack\ Size \times Bags = Quantity$).
+   - 🌱 **Sales Entry**: Search PPB `T305040844`, upload receipt image, watch AI auto-fill fields & auto-calculate Quantity ($Pack\ Size \times Bags = Quantity$).
    - 📋 **Transactions**: Filter transaction audit trail and export to CSV/Excel.
    - 📉 **Audit Reports**: Click to download `success.xlsx`, `failed.xlsx`, or `summary.xlsx`.
 

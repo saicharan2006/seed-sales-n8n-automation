@@ -241,7 +241,7 @@ class HandwrittenOCRProcessor:
         base_date = datetime.now().strftime("%Y-%m-%d")
 
         sample_farmers = [
-            ("Sai Charan", "T03040193476", "9701192764", "PADDY", "KNM 1638", "Telangana State Seed Development Corporation Ltd", "3303", "708", "28-06-2026", "25 Kg", "1", "25.00"),
+            ("Sai Charan", "T305040844", "9701192764", "PADDY", "KNM 1638", "Telangana State Seed Development Corporation Ltd", "3303", "708", "28-06-2026", "25 Kg", "1", "25.00"),
             ("Ramesh Babu", "T03040193477", "9701192765", "PADDY", "KNM 7715", "Mahalakshmi Seeds", "4501", "709", "28-06-2026", "25 Kg", "2", "50.00"),
             ("Mallesh Goud", "T03040193478", "9701192766", "PADDY", "RNR 15048 (Telangana Sona)", "Mulkanooru Seeds", "2207", "710", "28-06-2026", "20 Kg", "3", "60.00"),
             ("Anitha Devi", "T03040193479", "9701192767", "PADDY", "KNM 1638", "Telangana State Seed Development Corporation Ltd", "3312", "711", "29-06-2026", "25 Kg", "1", "25.00"),

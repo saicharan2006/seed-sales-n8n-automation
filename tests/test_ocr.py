@@ -8,7 +8,7 @@ def test_ocr_recheck_valid_record():
     processor = HandwrittenOCRProcessor()
     valid_record = {
         "Farmer Name": "Sai Charan",
-        "PPB Number": "T03040193476",
+        "PPB Number": "T305040844",
         "Mobile Number": "9701192764",
         "Crop": "PADDY",
         "Variety": "KNM 1638",
@@ -30,7 +30,7 @@ def test_ocr_recheck_math_mismatch():
     # 25 Kg x 2 Bags should equal 50 Kg, but Quantity extracted is 500 Kg
     mismatch_record = {
         "Farmer Name": "Sai Charan",
-        "PPB Number": "T03040193476",
+        "PPB Number": "T305040844",
         "Mobile Number": "9701192764",
         "Crop": "PADDY",
         "Variety": "KNM 1638",
@@ -51,7 +51,7 @@ def test_ocr_recheck_invalid_mobile():
     processor = HandwrittenOCRProcessor()
     invalid_mobile_record = {
         "Farmer Name": "Sai Charan",
-        "PPB Number": "T03040193476",
+        "PPB Number": "T305040844",
         "Mobile Number": "9701192",  # Short mobile
         "Crop": "PADDY",
         "Variety": "KNM 1638",

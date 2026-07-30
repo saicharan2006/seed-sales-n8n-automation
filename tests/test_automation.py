@@ -21,6 +21,6 @@ def test_excel_reader_user_file():
         records = reader.read_records()
         assert len(records) > 0
         first = records[0]
-        assert first["ppb_number"] == "T03040193476"
+        assert first["ppb_number"] == "T305040844"
         assert first["crop"] == "PADDY"
         assert first["variety"] == "KNM 1638"
