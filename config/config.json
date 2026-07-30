@@ -1,0 +1,30 @@
+{
+  "active_environment": "demo",
+  "environments": {
+    "production": "https://seedsgrowerp.com",
+    "demo": "http://localhost:8080"
+  },
+  "url": "http://localhost:8080",
+  "headless": false,
+  "browser": "chromium",
+  "endpoints": {
+    "login": "/seedsales/login.php",
+    "dashboard": "/seedsales/dashboard.php",
+    "entry_form": "/seedsales/entry_form.php"
+  },
+  "login": {
+    "username": "demoshop@gmail.com",
+    "password": "demoshoppassword"
+  },
+  "n8n": {
+    "local_url": "http://localhost:5678",
+    "username": "demoshop@gmail.com",
+    "password": "demoshoppassword",
+    "demo_webhook": "http://localhost:5678/webhook/upload-handwritten-bill-demo"
+  },
+  "selectors": {
+    "login_username_input": "input[name='user_name'], #user_name",
+    "login_password_input": "input[name='password'], #password",
+    "login_button": "button[type='submit']"
+  }
+}

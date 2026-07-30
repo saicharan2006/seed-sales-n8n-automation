@@ -1,0 +1,98 @@
+{
+  "name": "Telangana Seed Sales - Handwritten Bill Image to ERP Submission",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload-handwritten-bill",
+        "options": {}
+      },
+      "id": "node-1-webhook-trigger",
+      "name": "Webhook Image Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "text": "Extract all seed sale bill fields from the uploaded image. Output strictly JSON with keys: Farmer Name, PPB Number, Mobile Number, Crop, Variety, Company Name, Lot Number, Bill Number, Bill Date, Pack Size (Kg), No. of Bags, Quantity (Kg)."
+      },
+      "id": "node-2-vision-ai-ocr",
+      "name": "Vision AI OCR Extraction",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compulsory Dual-Pass Verification (Re-checking Node)\nconst item = $input.first().json;\nlet errors = [];\n\nconst packKg = parseFloat((item['Pack Size (Kg)'] || '').replace(/[^0-9.]/g, '')) || 0;\nconst bags = parseFloat((item['No. of Bags'] || '').replace(/[^0-9.]/g, '')) || 0;\nconst qty = parseFloat((item['Quantity (Kg)'] || '').replace(/[^0-9.]/g, '')) || 0;\n\nif (packKg > 0 && bags > 0 && (packKg * bags !== qty)) {\n  errors.push(`Math mismatch: ${packKg} Kg x ${bags} Bags != ${qty} Kg extracted.`);\n}\n\nif (!item['PPB Number'] || item['PPB Number'].length < 5) {\n  errors.push(`Invalid or missing PPB Number: '${item['PPB Number']}'`);\n}\n\nreturn [{\n  json: {\n    ...item,\n    is_verified: errors.length === 0,\n    verification_errors: errors.join(' | ')\n  }\n}];"
+      },
+      "id": "node-3-recheck-validator",
+      "name": "Compulsory Recheck & Math Audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "command": "python process_handwritten_bills.py --image {{ $json.image_path || 'excel/sample_handwritten_bill.png' }} --auto-submit"
+      },
+      "id": "node-4-execute-automation",
+      "name": "Execute Headless Playwright ERP Automation",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        920,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Image Trigger": {
+      "main": [
+        [
+          {
+            "node": "Vision AI OCR Extraction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vision AI OCR Extraction": {
+      "main": [
+        [
+          {
+            "node": "Compulsory Recheck & Math Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compulsory Recheck & Math Audit": {
+      "main": [
+        [
+          {
+            "node": "Execute Headless Playwright ERP Automation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sales Entry & AI OCR - Seed Sales Portal</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <header class="top-navbar">
+    <a href="dashboard.html" class="brand-logo">🌱 Seed Sales Entry</a>
+    <div class="user-nav-actions">
+      <span class="dealer-tag">demoshop@gmail.com</span>
+      <a href="dashboard.html" class="btn-nav btn-nav-dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+      <a href="login.html" class="btn-nav btn-nav-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 950px;">
+    
+    <!-- STEP 1: Farmer Verification (Initially Visible) -->
+    <div class="section-card" id="card-farmer-search">
+      <div class="section-title"><i class="fa-solid fa-magnifying-glass"></i> Step 1: Farmer Verification</div>
+      <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">Enter Pattadar Passbook (PPB) Number to verify farmer records.</p>
+      
+      <div class="form-group">
+        <label for="ppb_no">PPB Number</label>
+        <input type="text" id="ppb_no" name="ppb_no" class="std-input" style="padding-left: 14px;" placeholder="e.g. T03040193476" value="T03040193476">
+      </div>
+
+      <button type="button" id="btn-search-farmer" class="btn-primary-green" style="border-radius: 8px;">
+        <i class="fa-solid fa-search"></i> Search Farmer
+      </button>
+      <div id="search-alert" style="margin-top: 12px; font-weight: 600; font-size: 13px;"></div>
+    </div>
+
+    <!-- STEP 2: Farmer Details & Receipt Upload -->
+    <div class="section-card hidden-section" id="card-farmer-details">
+      <div class="section-title"><i class="fa-solid fa-user-check"></i> Step 2: Farmer Profile & Handwritten Receipt Upload</div>
+      
+      <div class="grid-2" style="margin-bottom: 20px; background: #f8fafc; padding: 16px; border-radius: 8px;">
+        <div><strong>Farmer Name:</strong> <span id="lbl-name">-</span></div>
+        <div><strong>Father Name:</strong> <span id="lbl-father">-</span></div>
+        <div><strong>District / Mandal:</strong> <span id="lbl-location">-</span></div>
+        <div><strong>PPB Status:</strong> <span id="lbl-status" class="badge-success">Verified</span></div>
+      </div>
+
+      <div class="dropzone-box" id="dropzone">
+        <i class="fa-solid fa-cloud-arrow-up" style="font-size: 36px; color: #0288d1; margin-bottom: 8px;"></i>
+        <h4 style="font-size: 15px; color: #0288d1;">Upload Handwritten Bill Image</h4>
+        <p style="font-size: 12px; color: #64748b; margin-top: 4px;">Click to select receipt file (PNG, JPG)</p>
+        <input type="file" id="receipt-file-input" accept="image/*" style="display: none;">
+      </div>
+      <div id="ocr-status" style="margin-top: 10px; font-size: 13px; font-weight: 600; text-align: center;"></div>
+    </div>
+
+    <!-- STEP 3: Auto-Populated & Editable Form -->
+    <div class="section-card hidden-section" id="card-sales-form">
+      <div class="section-title"><i class="fa-solid fa-wheat-awn"></i> Step 3: AI OCR Auto-Fill & Editable Review Grid</div>
+
+      <form id="form-submit-sale">
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label style="font-size: 12px;">Crop</label>
+            <select id="crop" name="crop_id" class="std-select"><option value="PADDY">PADDY</option><option value="MAIZE">MAIZE</option></select>
+          </div>
+          <div>
+            <label style="font-size: 12px;">Variety</label>
+            <input type="text" id="variety" name="variety_id" class="std-input" style="padding-left: 14px;" value="KNM 1638">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label style="font-size: 12px;">Company Name</label>
+            <input type="text" id="company" name="company_id" class="std-input" style="padding-left: 14px;" value="Telangana State Seed Corp">
+          </div>
+          <div>
+            <label style="font-size: 12px;">Lot Number</label>
+            <input type="text" id="lotNumber" name="lot_number" class="std-input" style="padding-left: 14px;" value="3303">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label style="font-size: 12px;">Bill Number</label>
+            <input type="text" id="billNumber" name="bill_number" class="std-input" style="padding-left: 14px;" value="708">
+          </div>
+          <div>
+            <label style="font-size: 12px;">Bill Date</label>
+            <input type="date" id="billDate" name="bill_date" class="std-input" style="padding-left: 14px;" value="2026-06-28">
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div>
+            <label style="font-size: 12px;">Pack Size (Kg)</label>
+            <select id="packSize" name="pack_size" class="std-select">
+              <option value="20">20 Kg</option>
+              <option value="25" selected>25 Kg</option>
+              <option value="30">30 Kg</option>
+              <option value="50">50 Kg</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 12px;">Number of Bags</label>
+            <input type="number" id="noOfBags" name="no_of_bags" class="std-input" style="padding-left: 14px;" value="1">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label style="font-size: 12px;">Quantity (Kg) — Auto-Calculated</label>
+          <input type="text" id="quantityKg" name="quantity_kg" class="std-input" style="padding-left: 14px; font-weight: 700; color: #1b5e20;" value="25.00" readonly>
+        </div>
+
+        <button type="submit" class="btn-primary-green" style="border-radius: 8px;">
+          <i class="fa-solid fa-paper-plane"></i> Submit Seed Sale Entry
+        </button>
+      </form>
+
+      <div id="submit-alert" style="margin-top: 14px; font-weight: 700; font-size: 14px; text-align: center;"></div>
+    </div>
+
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    function updateQuantity() {
+      const pack = parseFloat(document.getElementById('packSize').value) || 0;
+      const bags = parseFloat(document.getElementById('noOfBags').value) || 0;
+      if (pack > 0 && bags > 0) {
+        document.getElementById('quantityKg').value = (pack * bags).toFixed(2);
+      }
+    }
+    document.getElementById('packSize').addEventListener('change', updateQuantity);
+    document.getElementById('noOfBags').addEventListener('input', updateQuantity);
+    document.getElementById('noOfBags').addEventListener('change', updateQuantity);
+
+    // Step 1: Search Farmer PPB
+    document.getElementById('btn-search-farmer').addEventListener('click', async () => {
+      const ppb = document.getElementById('ppb_no').value.trim();
+      const alertDiv = document.getElementById('search-alert');
+      alertDiv.style.color = '#0288d1';
+      alertDiv.innerText = 'Searching farmer records via n8n...';
+
+      const res = await API.verifyFarmer(ppb);
+
+      if (res.found && res.farmer) {
+        alertDiv.innerText = '';
+        document.getElementById('lbl-name').innerText = res.farmer.name;
+        document.getElementById('lbl-father').innerText = res.farmer.father;
+        document.getElementById('lbl-location').innerText = `${res.farmer.mandal} / ${res.farmer.district}`;
+        document.getElementById('card-farmer-details').classList.remove('hidden-section');
+      } else {
+        alertDiv.style.color = '#dc2626';
+        alertDiv.innerText = 'Farmer Record Not Found';
+      }
+    });
+
+    // Step 2: Upload Receipt Image & Trigger n8n OCR
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('receipt-file-input');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', async (e) => {
+      if (!e.target.files.length) return;
+      const statusDiv = document.getElementById('ocr-status');
+      statusDiv.style.color = '#0288d1';
+      statusDiv.innerText = '⏳ Processing Receipt Image via Vision AI OCR...';
+
+      const formData = new FormData();
+      formData.append('image', e.target.files[0]);
+
+      const res = await API.triggerOCR(formData);
+      if (res.extracted_data) {
+        statusDiv.style.color = '#15803d';
+        statusDiv.innerText = '✅ Receipt Data Extracted & Auto-Populated!';
+        
+        const data = res.extracted_data;
+        document.getElementById('crop').value = data.crop || 'PADDY';
+        document.getElementById('variety').value = data.variety || 'KNM 1638';
+        document.getElementById('company').value = data.company || 'Telangana State Seed Corp';
+        document.getElementById('lotNumber').value = data.lotNumber || '3303';
+        document.getElementById('billNumber').value = data.billNumber || '708';
+        document.getElementById('billDate').value = data.billDate || '2026-06-28';
+        document.getElementById('packSize').value = data.packSize || '25';
+        document.getElementById('noOfBags').value = data.noOfBags || '1';
+        updateQuantity();
+
+        document.getElementById('card-sales-form').classList.remove('hidden-section');
+      }
+    });
+
+    // Step 3: Submit Sale Entry
+    document.getElementById('form-submit-sale').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitAlert = document.getElementById('submit-alert');
+      submitAlert.style.color = '#0288d1';
+      submitAlert.innerText = 'Validating and submitting sale entry...';
+
+      const saleData = {
+        ppbNo: document.getElementById('ppb_no').value.trim(),
+        farmerName: document.getElementById('lbl-name').innerText,
+        crop: document.getElementById('crop').value,
+        variety: document.getElementById('variety').value,
+        company: document.getElementById('company').value,
+        lotNumber: document.getElementById('lotNumber').value,
+        billNumber: document.getElementById('billNumber').value,
+        billDate: document.getElementById('billDate').value,
+        packSize: document.getElementById('packSize').value,
+        noOfBags: document.getElementById('noOfBags').value,
+        quantityKg: document.getElementById('quantityKg').value
+      };
+
+      const res = await API.submitSale(saleData);
+      if (res.status === 'SUCCESS') {
+        submitAlert.style.color = '#15803d';
+        submitAlert.innerText = '🎉 Submission Successful! Logged in reports/success.xlsx';
+      } else {
+        submitAlert.style.color = '#dc2626';
+        submitAlert.innerText = `❌ Submission Rejected: ${res.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

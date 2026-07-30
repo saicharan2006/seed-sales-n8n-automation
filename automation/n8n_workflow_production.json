@@ -1,0 +1,231 @@
+{
+  "name": "Paddy Seed Sales - Handwritten Bill to ERP (Production)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "upload-handwritten-bill",
+        "responseMode": "lastNode",
+        "options": {
+          "rawBody": true
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Webhook - Receive Bill Image",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "upload-handwritten-bill"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Save uploaded image to disk for Python pipeline processing\nconst fs = require('fs');\nconst path = require('path');\n\n// Get binary data from webhook\nconst binaryData = $input.first().binary;\nlet imagePath = '';\nlet imageBase64 = '';\n\nif (binaryData && binaryData.data) {\n  // Binary file was uploaded via multipart form\n  const fileName = binaryData.data.fileName || `bill_${Date.now()}.png`;\n  const projectDir = process.env.PADDY_PROJECT_DIR || 'c:/Users/sagar/OneDrive/Desktop/paddy software - Copy';\n  const uploadDir = path.join(projectDir, 'excel', 'uploads');\n  \n  // Create uploads directory if it doesn't exist\n  if (!fs.existsSync(uploadDir)) {\n    fs.mkdirSync(uploadDir, { recursive: true });\n  }\n  \n  imagePath = path.join(uploadDir, fileName);\n  const buffer = Buffer.from(binaryData.data.data, 'base64');\n  fs.writeFileSync(imagePath, buffer);\n  imageBase64 = binaryData.data.data;\n} else {\n  // JSON payload with image_path\n  const jsonData = $input.first().json;\n  imagePath = jsonData.image_path || jsonData.imagePath || 'excel/sample_handwritten_bill.png';\n  \n  // If relative path, resolve against project directory\n  if (!path.isAbsolute(imagePath)) {\n    const projectDir = process.env.PADDY_PROJECT_DIR || 'c:/Users/sagar/OneDrive/Desktop/paddy software - Copy';\n    imagePath = path.join(projectDir, imagePath);\n  }\n  \n  // Read file and convert to base64 for Gemini API\n  if (fs.existsSync(imagePath)) {\n    const fileBuffer = fs.readFileSync(imagePath);\n    imageBase64 = fileBuffer.toString('base64');\n  }\n}\n\nreturn [{\n  json: {\n    image_path: imagePath,\n    image_base64: imageBase64,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000002",
+      "name": "Save Image & Prepare",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [\n    {\n      \"parts\": [\n        {\n          \"inline_data\": {\n            \"mime_type\": \"image/png\",\n            \"data\": \"{{ $json.image_base64 }}\"\n          }\n        },\n        {\n          \"text\": \"You are an expert OCR system for handwritten seed sales bills/passbooks in India. Extract ALL farmer row entries from the table in the image EXACTLY as written without changing a single letter or digit. Respond ONLY with a valid JSON array of objects, where each object represents one farmer row and contains these exact keys: Farmer Name, PPB Number, Mobile Number, Crop, Variety, Company Name, Lot Number, Bill Number, Bill Date (YYYY-MM-DD format), Pack Size (Kg), No. of Bags, Quantity (Kg). Do NOT include any markdown formatting, code fences, or explanations - output ONLY the raw JSON array.\"\n        }\n      ]\n    }\n  ],\n  \"generationConfig\": {\n    \"temperature\": 0.1,\n    \"topP\": 0.95,\n    \"maxOutputTokens\": 8192\n  }\n}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000003",
+      "name": "Gemini Vision AI OCR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300],
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "84DBhrnWB0IHRb4S",
+          "name": "Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini Vision AI response and extract farmer records\nconst response = $input.first().json;\nlet extractedText = '';\nlet records = [];\n\ntry {\n  // Extract text from Gemini response structure\n  if (response.body && response.body.candidates) {\n    extractedText = response.body.candidates[0].content.parts[0].text;\n  } else if (response.candidates) {\n    extractedText = response.candidates[0].content.parts[0].text;\n  } else if (typeof response === 'string') {\n    extractedText = response;\n  }\n\n  // Clean markdown code fences if present\n  extractedText = extractedText.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n\n  // Parse JSON array\n  const jsonMatch = extractedText.match(/\\[.*\\]/s);\n  if (jsonMatch) {\n    records = JSON.parse(jsonMatch[0]);\n  } else {\n    // Try parsing as single object\n    const objMatch = extractedText.match(/\\{.*\\}/s);\n    if (objMatch) {\n      records = [JSON.parse(objMatch[0])];\n    }\n  }\n} catch (parseError) {\n  return [{\n    json: {\n      status: 'OCR_PARSE_ERROR',\n      error: `Failed to parse Gemini response: ${parseError.message}`,\n      raw_response: extractedText.substring(0, 500),\n      image_path: $('Save Image & Prepare').first().json.image_path,\n      records: [],\n      total_records: 0\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    status: 'OCR_SUCCESS',\n    records: records,\n    total_records: records.length,\n    image_path: $('Save Image & Prepare').first().json.image_path,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000004",
+      "name": "Parse OCR Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compulsory Dual-Pass Re-checking & Math Audit\nconst input = $input.first().json;\nconst records = input.records || [];\nconst imagePath = input.image_path || '';\n\nconst verifiedRecords = [];\nconst failedRecords = [];\n\nfor (let i = 0; i < records.length; i++) {\n  const rec = records[i];\n  const errors = [];\n\n  // 1. Math Verification: Pack Size (Kg) x No. of Bags == Quantity (Kg)\n  const packStr = String(rec['Pack Size (Kg)'] || '').replace(/[^0-9.]/g, '');\n  const bagsStr = String(rec['No. of Bags'] || '').replace(/[^0-9.]/g, '');\n  const qtyStr = String(rec['Quantity (Kg)'] || '').replace(/[^0-9.]/g, '');\n\n  const packKg = parseFloat(packStr) || 0;\n  const bags = parseFloat(bagsStr) || 0;\n  const qty = parseFloat(qtyStr) || 0;\n\n  if (packKg > 0 && bags > 0) {\n    const expectedQty = packKg * bags;\n    if (qty > 0 && Math.abs(expectedQty - qty) > 0.01) {\n      errors.push(`MATH MISMATCH: ${packKg} Kg x ${bags} Bags = ${expectedQty} Kg, but extracted ${qty} Kg`);\n    }\n  }\n\n  // 2. PPB Number validation\n  const ppb = String(rec['PPB Number'] || '').trim();\n  if (!ppb || ppb.length < 5) {\n    errors.push(`INVALID PPB: '${ppb}' is missing or too short (min 5 chars)`);\n  }\n\n  // 3. Mobile Number validation (10 digits)\n  const mobile = String(rec['Mobile Number'] || '').replace(/\\D/g, '');\n  if (mobile && mobile.length !== 10) {\n    errors.push(`INVALID MOBILE: '${mobile}' is not 10 digits`);\n  }\n\n  // 4. Required fields check\n  const requiredFields = ['Crop', 'Variety', 'Lot Number', 'Bill Number'];\n  for (const field of requiredFields) {\n    if (!String(rec[field] || '').trim()) {\n      errors.push(`MISSING FIELD: '${field}' was not extracted`);\n    }\n  }\n\n  if (errors.length === 0) {\n    verifiedRecords.push({ ...rec, is_verified: true, row_index: i + 1 });\n  } else {\n    failedRecords.push({\n      ...rec,\n      is_verified: false,\n      verification_errors: errors.join(' | '),\n      row_index: i + 1\n    });\n  }\n}\n\nreturn [{\n  json: {\n    status: verifiedRecords.length > 0 ? 'VERIFICATION_PASSED' : 'ALL_FAILED',\n    verified_count: verifiedRecords.length,\n    failed_count: failedRecords.length,\n    total_records: records.length,\n    verified_records: verifiedRecords,\n    failed_records: failedRecords,\n    image_path: imagePath,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000005",
+      "name": "Compulsory Recheck & Math Audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "condition-verified",
+              "leftValue": "={{ $json.verified_count }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000006",
+      "name": "Has Verified Records?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Execute Python ERP Playwright Automation Pipeline via child_process\nconst { execSync } = require('child_process');\nconst inputData = $input.first().json;\nconst imagePath = inputData.image_path || 'excel/sample_handwritten_bill.png';\nconst projectDir = 'c:/Users/sagar/OneDrive/Desktop/paddy software - Copy';\n\nconst command = `cd \"${projectDir}\" && python process_handwritten_bills.py --image \"${imagePath}\" --auto-submit`;\nlet output = '';\n\ntry {\n  output = execSync(command, { encoding: 'utf-8', timeout: 300000 });\n} catch (err) {\n  output = err.stdout ? err.stdout.toString() : (err.message || 'Execution error');\n}\n\nreturn [{\n  json: {\n    stdout: output,\n    executed_command: command,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000007",
+      "name": "Execute Python ERP Pipeline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build final success response with execution results\nconst verificationData = $('Compulsory Recheck & Math Audit').first().json;\nconst cmdOutput = $input.first().json;\n\nreturn [{\n  json: {\n    status: 'COMPLETED',\n    pipeline_output: cmdOutput.stdout || 'Pipeline executed',\n    total_records: verificationData.total_records,\n    verified_count: verificationData.verified_count,\n    failed_verification_count: verificationData.failed_count,\n    failed_records: verificationData.failed_records,\n    reports: {\n      success: 'reports/success.xlsx',\n      failed: 'reports/failed.xlsx',\n      mismatch: 'reports/mismatch.xlsx',\n      summary: 'reports/summary.xlsx'\n    },\n    excel_path: 'excel/handwritten_extracted_input.xlsx',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000008",
+      "name": "Build Success Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Return error response - all records failed verification\nconst verificationData = $('Compulsory Recheck & Math Audit').first().json;\n\nreturn [{\n  json: {\n    status: 'BLOCKED_BY_VERIFICATION',\n    message: 'ALL records failed compulsory re-checking. NOTHING was submitted to the government portal to protect data integrity.',\n    total_records: verificationData.total_records,\n    verified_count: 0,\n    failed_count: verificationData.failed_count,\n    failed_records: verificationData.failed_records,\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000009",
+      "name": "Build Blocked Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 420]
+    }
+  ],
+  "connections": {
+    "Webhook - Receive Bill Image": {
+      "main": [
+        [
+          {
+            "node": "Save Image & Prepare",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Image & Prepare": {
+      "main": [
+        [
+          {
+            "node": "Gemini Vision AI OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Vision AI OCR": {
+      "main": [
+        [
+          {
+            "node": "Parse OCR Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse OCR Response": {
+      "main": [
+        [
+          {
+            "node": "Compulsory Recheck & Math Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compulsory Recheck & Math Audit": {
+      "main": [
+        [
+          {
+            "node": "Has Verified Records?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Verified Records?": {
+      "main": [
+        [
+          {
+            "node": "Execute Python ERP Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Blocked Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Python ERP Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Build Success Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "pinData": {}
+}

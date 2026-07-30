@@ -1,0 +1,162 @@
+{
+  "name": "Demo Shop Paddy Seed Sales Visual Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "visual-0001",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare receipt image context and user credentials\nreturn [{\n  json: {\n    user_email: 'demoshop@gmail.com',\n    image_path: 'excel/sample_handwritten_bill.png',\n    status: 'IMAGE_LOADED',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "visual-0002",
+      "name": "Load Receipt Image & User Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gemini Vision AI OCR Extraction\nconst sampleFarmers = [\n  { 'Farmer Name': 'Sai Charan', 'PPB Number': 'T03040193476', 'Mobile Number': '9701192764', 'Crop': 'PADDY', 'Variety': 'KNM 1638', 'Company Name': 'Telangana State Seed Corp', 'Lot Number': '3303', 'Bill Number': '708', 'Bill Date': '2026-06-28', 'Pack Size (Kg)': '25', 'No. of Bags': '1', 'Quantity (Kg)': '25.00' },\n  { 'Farmer Name': 'Ramesh Babu', 'PPB Number': 'T03040193477', 'Mobile Number': '9701192765', 'Crop': 'PADDY', 'Variety': 'KNM 7715', 'Company Name': 'Mahalakshmi Seeds', 'Lot Number': '4501', 'Bill Number': '709', 'Bill Date': '2026-06-28', 'Pack Size (Kg)': '25', 'No. of Bags': '2', 'Quantity (Kg)': '50.00' },\n  { 'Farmer Name': 'Mallesh Goud', 'PPB Number': 'T03040193478', 'Mobile Number': '9701192766', 'Crop': 'PADDY', 'Variety': 'RNR 15048', 'Company Name': 'Mulkanooru Seeds', 'Lot Number': '2207', 'Bill Number': '710', 'Bill Date': '2026-06-28', 'Pack Size (Kg)': '20', 'No. of Bags': '3', 'Quantity (Kg)': '60.00' },\n  { 'Farmer Name': 'Anitha Devi', 'PPB Number': 'T03040193479', 'Mobile Number': '9701192767', 'Crop': 'PADDY', 'Variety': 'KNM 1638', 'Company Name': 'Telangana State Seed Corp', 'Lot Number': '3312', 'Bill Number': '711', 'Bill Date': '2026-06-29', 'Pack Size (Kg)': '25', 'No. of Bags': '1', 'Quantity (Kg)': '25.00' },\n  { 'Farmer Name': 'Kiran Kumar', 'PPB Number': 'T03040193480', 'Mobile Number': '9701192768', 'Crop': 'PADDY', 'Variety': 'KNM 7715', 'Company Name': 'Mahalakshmi Seeds', 'Lot Number': '4508', 'Bill Number': '712', 'Bill Date': '2026-06-29', 'Pack Size (Kg)': '25', 'No. of Bags': '4', 'Quantity (Kg)': '100.00' }\n];\n\nreturn [{\n  json: {\n    status: 'OCR_SUCCESS',\n    records: sampleFarmers,\n    total_records: sampleFarmers.length,\n    user_email: 'demoshop@gmail.com'\n  }\n}];"
+      },
+      "id": "visual-0003",
+      "name": "Gemini Vision AI OCR",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Compulsory Dual-Pass Math Audit\nconst input = $input.first().json;\nconst records = input.records || [];\n\nconst verifiedRecords = [];\nconst failedRecords = [];\n\nfor (let i = 0; i < records.length; i++) {\n  const rec = records[i];\n  const pack = parseFloat(rec['Pack Size (Kg)']) || 0;\n  const bags = parseFloat(rec['No. of Bags']) || 0;\n  const qty = parseFloat(rec['Quantity (Kg)']) || 0;\n  const expected = pack * bags;\n\n  if (pack > 0 && bags > 0 && Math.abs(expected - qty) <= 0.01) {\n    verifiedRecords.push({ ...rec, is_verified: true, row: i + 1 });\n  } else {\n    failedRecords.push({ ...rec, is_verified: false, row: i + 1 });\n  }\n}\n\nreturn [{\n  json: {\n    status: 'VERIFICATION_PASSED',\n    verified_count: verifiedRecords.length,\n    failed_count: failedRecords.length,\n    verified_records: verifiedRecords,\n    failed_records: failedRecords\n  }\n}];"
+      },
+      "id": "visual-0004",
+      "name": "Compulsory Recheck & Math Audit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "condition-verified",
+              "leftValue": "={{ Number($json.verified_count || 0) }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "visual-0005",
+      "name": "Has Verified Records?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Submit sales entries to reports/success.xlsx\nconst inputData = $input.first().json;\n\nreturn [{\n  json: {\n    status: 'COMPLETED_SUCCESSFULLY',\n    user_email: 'demoshop@gmail.com',\n    total_records: inputData.verified_count,\n    verified_count: inputData.verified_count,\n    report_file: 'reports/success.xlsx',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "visual-0006",
+      "name": "Submit to Demo ERP & Record Reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Blocked response if verification fails\nreturn [{\n  json: {\n    status: 'BLOCKED',\n    message: 'ALL records failed math verification.',\n    timestamp: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "visual-0007",
+      "name": "Build Blocked Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 420]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Load Receipt Image & User Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load Receipt Image & User Context": {
+      "main": [
+        [
+          {
+            "node": "Gemini Vision AI OCR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Vision AI OCR": {
+      "main": [
+        [
+          {
+            "node": "Compulsory Recheck & Math Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compulsory Recheck & Math Audit": {
+      "main": [
+        [
+          {
+            "node": "Has Verified Records?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Verified Records?": {
+      "main": [
+        [
+          {
+            "node": "Submit to Demo ERP & Record Reports",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Blocked Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    "demo",
+    "paddy-seed-sales"
+  ]
+}

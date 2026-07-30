@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seed Sales Portal - Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-body">
+
+  <div class="login-card">
+    <svg class="emblem-logo" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="46" fill="#2e7d32" stroke="#ffffff" stroke-width="4"/>
+      <circle cx="50" cy="50" r="38" fill="#ffffff"/>
+      <path d="M50 20 C35 35, 35 65, 50 80 C65 65, 65 35, 50 20 Z" fill="#2e7d32"/>
+      <circle cx="50" cy="50" r="10" fill="#fbc02d"/>
+    </svg>
+
+    <div class="login-title-group">
+      <h1>🌱 DEMO SHOP PORTAL</h1>
+      <p>n8n Visual Workflow Engine</p>
+    </div>
+
+    <form id="login-form" action="dashboard.html" method="GET">
+      <div class="form-group">
+        <label for="user_name">Username / Email</label>
+        <div class="input-icon-wrapper">
+          <i class="fa-solid fa-user"></i>
+          <input type="text" id="user_name" name="user_name" class="std-input" placeholder="demoshop@gmail.com" value="demoshop@gmail.com" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-icon-wrapper">
+          <i class="fa-solid fa-lock"></i>
+          <input type="password" id="password" name="password" class="std-input" placeholder="demoshoppassword" value="demoshoppassword" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary-green">Sign In</button>
+    </form>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      const user = document.getElementById('user_name').value.trim();
+      localStorage.setItem('logged_user', user || 'demoshop@gmail.com');
+    });
+  </script>
+</body>
+</html>

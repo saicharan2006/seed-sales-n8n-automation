@@ -1,0 +1,35 @@
+{
+  "name": "05_Reports_Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "reports",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "w5-reports-0001",
+      "name": "Webhook - Reports",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "reports"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    status: 'SUCCESS',\n    reports: {\n      success_excel: 'reports/success.xlsx',\n      failed_excel: 'reports/failed.xlsx'\n    }\n  }\n}];"
+      },
+      "id": "w5-reports-0002",
+      "name": "Audit Reports Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Reports": {
+      "main": [[{ "node": "Audit Reports Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

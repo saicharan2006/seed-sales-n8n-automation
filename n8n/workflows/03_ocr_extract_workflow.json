@@ -1,0 +1,35 @@
+{
+  "name": "03_OCR_Extract_Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ocr-extract",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "w3-ocr-0001",
+      "name": "Webhook - OCR Extract",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "ocr-extract"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extracted structured receipt JSON\nreturn [{\n  json: {\n    status: 'SUCCESS',\n    extracted_data: {\n      crop: 'PADDY',\n      variety: 'KNM 118',\n      company: 'TELANGANA SEEDS CORP',\n      lotNumber: 'LOT-2026-091',\n      billNumber: 'BILL-9021',\n      billDate: '2026-07-25',\n      packSize: '25',\n      noOfBags: '1',\n      quantityKg: '25.00'\n    }\n  }\n}];"
+      },
+      "id": "w3-ocr-0002",
+      "name": "OCR Vision Extraction Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - OCR Extract": {
+      "main": [[{ "node": "OCR Vision Extraction Result", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

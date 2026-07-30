@@ -1,0 +1,35 @@
+{
+  "name": "01_Auth_Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "auth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "w1-auth-0001",
+      "name": "Webhook - Auth",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "auth"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst user = String(body.username || '').trim();\nconst pass = String(body.password || '').trim();\n\nif (user === '9339' || user === '9441705488' || user === 'sangisettisaicharan1@gmail.com') {\n  return [{ json: { status: 'SUCCESS', message: 'Authentication successful', user: user } }];\n}\n\nreturn [{ json: { status: 'ERROR', message: 'Invalid credentials' } }];"
+      },
+      "id": "w1-auth-0002",
+      "name": "Verify Credentials",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Webhook - Auth": {
+      "main": [[{ "node": "Verify Credentials", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}

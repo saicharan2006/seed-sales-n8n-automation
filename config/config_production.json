@@ -1,0 +1,26 @@
+{
+  "active_environment": "production",
+  "environments": {
+    "production": "https://seedsgrowerp.com",
+    "demo": "http://localhost:8080"
+  },
+  "url": "https://seedsgrowerp.com",
+  "headless": false,
+  "browser": "chromium",
+  "endpoints": {
+    "login": "/seedsales/login.php",
+    "dashboard": "/seedsales/dashboard.php",
+    "entry_form": "/seedsales/entry_form.php"
+  },
+  "login": {
+    "username": "9441705488",
+    "password": "guest"
+  },
+  "selectors": {
+    "login_username_input": "input[name='user_name'], #user_name",
+    "login_password_input": "input[name='password'], #password",
+    "login_button": "button[type='submit']",
+    "search_ppb_input": "input[name='ppb_no'], #ppb_no",
+    "search_button": "button#searchFarmer"
+  }
+}
