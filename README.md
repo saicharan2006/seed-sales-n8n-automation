@@ -10,15 +10,24 @@ An enterprise-grade, **100% n8n-first, database-free, screenshot-free local auto
 
 ---
 
-## 🖼️ Demo UI & Workflow Showcase
+## 🖼️ Demo UI & HTML Page Interfaces Showcase
 
+### 1. n8n Visual Workflow Canvas & Analytics Dashboard
 | n8n Visual Workflow Canvas | Enterprise Analytics Dashboard |
 | :---: | :---: |
 | ![n8n Visual Workflow Canvas](docs/demo_images/01_n8n_workflow_canvas.png) | ![Analytics Dashboard](docs/demo_images/02_analytics_dashboard.png) |
 
-| Sales Entry & Vision AI OCR | Audit Reports & Excel Exporter |
+---
+
+### 2. Presentation HTML Interfaces (`login.html`, `sales-entry.html`, `transactions.html`, `reports.html`)
+
+| 🔑 Login Page (`login.html`) | 🌱 Sales Entry & AI OCR (`sales-entry.html`) |
 | :---: | :---: |
-| ![Sales Entry & Vision AI OCR](docs/demo_images/03_sales_entry_ocr.png) | ![Audit Reports Dashboard](docs/demo_images/04_audit_reports_excel.png) |
+| ![Login Interface](docs/demo_images/05_html_login_page.png) | ![Sales Entry OCR](docs/demo_images/03_sales_entry_ocr.png) |
+
+| 📋 Transactions Manager (`transactions.html`) | 📊 Audit Reports & Excel Exporter (`reports.html`) |
+| :---: | :---: |
+| ![Transactions Manager](docs/demo_images/06_html_transactions_page.png) | ![Audit Reports Dashboard](docs/demo_images/07_html_reports_page.png) |
 
 ---
 
@@ -102,10 +111,11 @@ graph TD
    👉 **`http://localhost:8080`**
 3. **Log in** with `demoshop@gmail.com` / `demoshoppassword`.
 4. **Explore Modules**:
-   - 📊 **Analytics Dashboard**: View live KPI counters (Total, Completed, Failed, OCR Accuracy %).
-   - 🌱 **Sales Entry**: Search PPB `T305040844`, upload receipt image, watch AI auto-fill fields & auto-calculate Quantity ($Pack\ Size \times Bags = Quantity$).
-   - 📋 **Transactions**: Filter transaction audit trail and export to CSV/Excel.
-   - 📉 **Audit Reports**: Click to download `success.xlsx`, `failed.xlsx`, or `summary.xlsx`.
+   - 🔑 **Login Interface** (`login.html`): Enterprise authentication interface.
+   - 📊 **Analytics Dashboard** (`dashboard.html`): View live KPI counters (Total, Completed, Failed, OCR Accuracy %).
+   - 🌱 **Sales Entry** (`sales-entry.html`): Search PPB `T305040844`, upload receipt image, watch AI auto-fill fields & auto-calculate Quantity ($Pack\ Size \times Bags = Quantity$).
+   - 📋 **Transactions** (`transactions.html`): Filter transaction audit trail and export to CSV/Excel.
+   - 📉 **Audit Reports** (`reports.html`): Click to download `success.xlsx`, `failed.xlsx`, or `summary.xlsx`.
 
 ---
 
@@ -180,11 +190,14 @@ python reset_data.py
 ├── .gitignore                        # Git ignore rules
 │
 ├── docs/                             # Demo Visual Images & Documentation
-│   └── demo_images/                  # Demo Showcase Images
+│   └── demo_images/                  # Presentation Images Showcase
 │       ├── 01_n8n_workflow_canvas.png
 │       ├── 02_analytics_dashboard.png
 │       ├── 03_sales_entry_ocr.png
-│       └── 04_audit_reports_excel.png
+│       ├── 04_audit_reports_excel.png
+│       ├── 05_html_login_page.png
+│       ├── 06_html_transactions_page.png
+│       └── 07_html_reports_page.png
 │
 ├── frontend/                         # Pure HTML/CSS/JS Presentation Layer
 │   ├── login.html                    # Authentication page
