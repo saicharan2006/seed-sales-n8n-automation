@@ -10,6 +10,18 @@ An enterprise-grade, **100% n8n-first, database-free, screenshot-free local auto
 
 ---
 
+## 🖼️ Demo UI & Workflow Showcase
+
+| n8n Visual Workflow Canvas | Enterprise Analytics Dashboard |
+| :---: | :---: |
+| ![n8n Visual Workflow Canvas](docs/demo_images/01_n8n_workflow_canvas.png) | ![Analytics Dashboard](docs/demo_images/02_analytics_dashboard.png) |
+
+| Sales Entry & Vision AI OCR | Audit Reports & Excel Exporter |
+| :---: | :---: |
+| ![Sales Entry & Vision AI OCR](docs/demo_images/03_sales_entry_ocr.png) | ![Audit Reports Dashboard](docs/demo_images/04_audit_reports_excel.png) |
+
+---
+
 ## 📊 End-to-End System Flowchart
 
 ```
@@ -166,6 +178,13 @@ python reset_data.py
 ├── kyle_ai_blueprint.txt               # Master AI-to-AI system blueprint
 ├── README.md                           # Master GitHub documentation
 ├── .gitignore                        # Git ignore rules
+│
+├── docs/                             # Demo Visual Images & Documentation
+│   └── demo_images/                  # Demo Showcase Images
+│       ├── 01_n8n_workflow_canvas.png
+│       ├── 02_analytics_dashboard.png
+│       ├── 03_sales_entry_ocr.png
+│       └── 04_audit_reports_excel.png
 │
 ├── frontend/                         # Pure HTML/CSS/JS Presentation Layer
 │   ├── login.html                    # Authentication page
